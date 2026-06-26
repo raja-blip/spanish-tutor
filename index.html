@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutor de Español B1 - AULA 3</title>
+<style>
+  :root{
+    --bg:#faf7f2; --card:#ffffff; --ink:#2b2420; --muted:#7a6f63;
+    --accent:#c0392b; --accent2:#1e7a5f; --line:#e7ddd2;
+    --ok:#1e7a5f; --bad:#c0392b; --okbg:#e9f6f0; --badbg:#fdecea;
+  }
+  *{box-sizing:border-box;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); margin:0; padding:16px;
+    max-width:560px; margin-left:auto; margin-right:auto;
+  }
+  h1{font-size:20px; margin:0 0 2px;}
+  .sub{color:var(--muted); font-size:13px; margin-bottom:16px;}
+  .topbar{display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;}
+  .pill{display:inline-block; background:#fff; border:1px solid var(--line); border-radius:20px; padding:5px 12px; font-size:12px; color:var(--muted);}
+  button{
+    font-family:inherit; font-size:14px; padding:10px 16px; border-radius:8px; border:none;
+    cursor:pointer; font-weight:600;
+  }
+  button:disabled{opacity:.4; cursor:default;}
+  .btn-primary{background:var(--accent); color:#fff;}
+  .btn-primary:hover{background:#a93226;}
+  .btn-secondary{background:#fff; color:var(--accent2); border:1px solid var(--accent2);}
+  .btn-secondary:hover{background:var(--okbg);}
+  .btn-ghost{background:none; color:var(--muted); text-decoration:underline; font-weight:400; padding:4px;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-bottom:14px;}
+  .tabs{display:flex; gap:8px; margin-bottom:16px;}
+  .tab-btn{flex:1; background:#fff; color:var(--muted); border:1px solid var(--line); padding:10px; border-radius:10px; font-weight:700;}
+  .tab-btn.active{background:var(--accent); color:#fff; border-color:var(--accent);}
+  .progress{font-size:12px; color:var(--muted); margin-bottom:6px;}
+  .progress-bar{height:5px; background:var(--line); border-radius:4px; margin-bottom:14px; overflow:hidden;}
+  .progress-fill{height:100%; background:var(--accent2); transition:width .2s;}
+  .verb-title{font-size:19px; font-weight:700; margin:0 0 2px;}
+  .verb-tag{display:inline-block; font-size:11px; font-weight:700; letter-spacing:.04em; color:#fff; background:var(--accent2); border-radius:4px; padding:2px 7px; margin-left:8px; vertical-align:middle;}
+  .tense-label{font-size:15px; font-weight:700; color:var(--accent); margin:10px 0 12px;}
+  .blank-row{display:flex; align-items:center; gap:10px; margin-bottom:9px;}
+  .blank-row label{width:96px; font-size:13px; color:var(--muted); flex-shrink:0;}
+  input.blank{flex:1; border:1px solid #ccc; border-radius:7px; padding:9px 10px; font-size:15px; font-family:inherit;}
+  input.blank.correct{background:var(--okbg); border-color:var(--ok); color:var(--ok);}
+  input.blank.incorrect{background:var(--badbg); border-color:var(--bad); color:var(--bad);}
+  .hint{font-size:12px; color:var(--bad); margin-left:106px; display:block; margin-top:-4px; margin-bottom:6px;}
+  .note{background:#fff8e8; border:1px solid #f0deb0; border-radius:8px; padding:9px 12px; font-size:12.5px; margin-bottom:14px; color:#7a5c12;}
+  .card-score{font-size:14px; font-weight:700; padding:8px 12px; border-radius:8px; margin:10px 0; display:none;}
+  .nav-row{display:flex; gap:10px; margin-top:14px;}
+  .nav-row button{flex:1;}
+  .vocab-card{padding:14px 0; border-bottom:1px solid var(--line);}
+  .vocab-card:last-child{border-bottom:none;}
+  .vocab-word{font-weight:700; font-size:16px; margin-bottom:6px;}
+  .vocab-ex{font-size:13px; color:var(--muted); font-style:italic; margin-bottom:10px;}
+  input.vocab-input{width:100%; border:1px solid #ccc; border-radius:7px; padding:9px 10px; font-size:14px; font-family:inherit; margin-bottom:8px;}
+  .vocab-result{display:none; border-radius:7px; padding:8px 10px; font-size:13px; margin-top:6px;}
+  .vocab-result.correct{background:var(--okbg); border:1px solid var(--ok); color:#175c47;}
+  .vocab-result.incorrect{background:var(--badbg); border:1px solid var(--bad); color:#8e2a1f;}
+  .vocab-btn-row{display:flex; gap:8px;}
+  .footer{text-align:center; margin-top:24px;}
+  #doneScreen{display:none; text-align:center; padding:50px 16px;}
+  #doneScreen h2{font-size:19px;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div>
+    <h1>🇪🇸 Tutor de Español</h1>
+    <div class="sub">B1 · Instituto Cervantes · AULA 3</div>
+  </div>
+  <div class="pill" id="dayPill">Día 1</div>
+</div>
+
+<div id="startScreen">
+  <p>Pulsa el botón para generar las tarjetas de hoy: 3 verbos (ciclo AR → ER → IR → Irregular) + 5 palabras de vocabulario.</p>
+  <button class="btn-primary" onclick="startSession()">Generar sesión de hoy</button>
+</div>
+
+<div id="sessionScreen" style="display:none;">
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tabBtnVerbs" onclick="switchTab('verbs')">Conjugación</button>
+    <button class="tab-btn" id="tabBtnVocab" onclick="switchTab('vocab')">Vocabulario</button>
+  </div>
+
+  <div id="verbTab">
+    <div class="note">El <em>gerundio</em> tiene una sola forma (no cambia por persona). El <em>imperativo afirmativo</em> no tiene forma de "yo" — por eso esas tarjetas tienen menos huecos.</div>
+    <div class="progress" id="cardProgress"></div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="card" id="cardContainer"></div>
+    <div class="nav-row">
+      <button class="btn-secondary" id="backBtn" onclick="goBack()">← Atrás</button>
+      <button class="btn-primary" id="nextBtn" onclick="goNext()">Siguiente →</button>
+    </div>
+  </div>
+
+  <div id="vocabTab" style="display:none;">
+    <div class="card">
+      <div class="verb-title" style="margin-bottom:8px;">Vocabulario de hoy</div>
+      <div id="vocabContainer"></div>
+    </div>
+    <button class="btn-primary" style="width:100%;" onclick="finishDay()">Terminar día y guardar progreso</button>
+  </div>
+
+</div>
+
+<div id="doneScreen">
+  <h2>✅ ¡Día completado!</h2>
+  <p class="sub">Tu progreso se ha guardado. Vuelve mañana para el siguiente día.</p>
+  <button class="btn-secondary" onclick="location.reload()">Volver a empezar (revisión)</button>
+</div>
+
+<div class="footer">
+  <button class="btn-ghost" onclick="resetProgress()">Reiniciar todo el progreso</button>
+</div>
+
+<script>
+// ---------- DATA ----------
+var verbsData = {
+  AR: [
+    {v:'hablar', pres:['hablo','hablas','habla','hablamos','habláis','hablan'],
+     perf:['he hablado','has hablado','ha hablado','hemos hablado','habéis hablado','han hablado'],
+     indef:['hablé','hablaste','habló','hablamos','hablasteis','hablaron'],
+     imp:['hablaba','hablabas','hablaba','hablábamos','hablabais','hablaban'],
+     fut:['hablaré','hablarás','hablará','hablaremos','hablaréis','hablarán'],
+     ger:'hablando', aff:['habla','hable','hablemos','hablad','hablen']},
+    {v:'trabajar', pres:['trabajo','trabajas','trabaja','trabajamos','trabajáis','trabajan'],
+     perf:['he trabajado','has trabajado','ha trabajado','hemos trabajado','habéis trabajado','han trabajado'],
+     indef:['trabajé','trabajaste','trabajó','trabajamos','trabajasteis','trabajaron'],
+     imp:['trabajaba','trabajabas','trabajaba','trabajábamos','trabajabais','trabajaban'],
+     fut:['trabajaré','trabajarás','trabajará','trabajaremos','trabajaréis','trabajarán'],
+     ger:'trabajando', aff:['trabaja','trabaje','trabajemos','trabajad','trabajen']},
+    {v:'estudiar', pres:['estudio','estudias','estudia','estudiamos','estudiáis','estudian'],
+     perf:['he estudiado','has estudiado','ha estudiado','hemos estudiado','habéis estudiado','han estudiado'],
+     indef:['estudié','estudiaste','estudió','estudiamos','estudiasteis','estudiaron'],
+     imp:['estudiaba','estudiabas','estudiaba','estudiábamos','estudiabais','estudiaban'],
+     fut:['estudiaré','estudiarás','estudiará','estudiaremos','estudiaréis','estudiarán'],
+     ger:'estudiando', aff:['estudia','estudie','estudiemos','estudiad','estudien']},
+    {v:'comprar', pres:['compro','compras','compra','compramos','compráis','compran'],
+     perf:['he comprado','has comprado','ha comprado','hemos comprado','habéis comprado','han comprado'],
+     indef:['compré','compraste','compró','compramos','comprasteis','compraron'],
+     imp:['compraba','comprabas','compraba','comprábamos','comprabais','compraban'],
+     fut:['compraré','comprarás','comprará','compraremos','compraréis','comprarán'],
+     ger:'comprando', aff:['compra','compre','compremos','comprad','compren']}
+  ],
+  ER: [
+    {v:'comer', pres:['como','comes','come','comemos','coméis','comen'],
+     perf:['he comido','has comido','ha comido','hemos comido','habéis comido','han comido'],
+     indef:['comí','comiste','comió','comimos','comisteis','comieron'],
+     imp:['comía','comías','comía','comíamos','comíais','comían'],
+     fut:['comeré','comerás','comerá','comeremos','comeréis','comerán'],
+     ger:'comiendo', aff:['come','coma','comamos','comed','coman']},
+    {v:'beber', pres:['bebo','bebes','bebe','bebemos','bebéis','beben'],
+     perf:['he bebido','has bebido','ha bebido','hemos bebido','habéis bebido','han bebido'],
+     indef:['bebí','bebiste','bebió','bebimos','bebisteis','bebieron'],
+     imp:['bebía','bebías','bebía','bebíamos','bebíais','bebían'],
+     fut:['beberé','beberás','beberá','beberemos','beberéis','beberán'],
+     ger:'bebiendo', aff:['bebe','beba','bebamos','bebed','beban']},
+    {v:'leer', pres:['leo','lees','lee','leemos','leéis','leen'],
+     perf:['he leído','has leído','ha leído','hemos leído','habéis leído','han leído'],
+     indef:['leí','leíste','leyó','leímos','leísteis','leyeron'],
+     imp:['leía','leías','leía','leíamos','leíais','leían'],
+     fut:['leeré','leerás','leerá','leeremos','leeréis','leerán'],
+     ger:'leyendo', aff:['lee','lea','leamos','leed','lean']}
+  ],
+  IR: [
+    {v:'vivir', pres:['vivo','vives','vive','vivimos','vivís','viven'],
+     perf:['he vivido','has vivido','ha vivido','hemos vivido','habéis vivido','han vivido'],
+     indef:['viví','viviste','vivió','vivimos','vivisteis','vivieron'],
+     imp:['vivía','vivías','vivía','vivíamos','vivíais','vivían'],
+     fut:['viviré','vivirás','vivirá','viviremos','viviréis','vivirán'],
+     ger:'viviendo', aff:['vive','viva','vivamos','vivid','vivan']},
+    {v:'escribir', pres:['escribo','escribes','escribe','escribimos','escribís','escriben'],
+     perf:['he escrito','has escrito','ha escrito','hemos escrito','habéis escrito','han escrito'],
+     indef:['escribí','escribiste','escribió','escribimos','escribisteis','escribieron'],
+     imp:['escribía','escribías','escribía','escribíamos','escribíais','escribían'],
+     fut:['escribiré','escribirás','escribirá','escribiremos','escribiréis','escribirán'],
+     ger:'escribiendo', aff:['escribe','escriba','escribamos','escribid','escriban']},
+    {v:'decidir', pres:['decido','decides','decide','decidimos','decidís','deciden'],
+     perf:['he decidido','has decidido','ha decidido','hemos decidido','habéis decidido','han decidido'],
+     indef:['decidí','decidiste','decidió','decidimos','decidisteis','decidieron'],
+     imp:['decidía','decidías','decidía','decidíamos','decidíais','decidían'],
+     fut:['decidiré','decidirás','decidirá','decidiremos','decidiréis','decidirán'],
+     ger:'decidiendo', aff:['decide','decida','decidamos','decidid','decidan']}
+  ],
+  IRREGULAR: [
+    {v:'ser', pres:['soy','eres','es','somos','sois','son'],
+     perf:['he sido','has sido','ha sido','hemos sido','habéis sido','han sido'],
+     indef:['fui','fuiste','fue','fuimos','fuisteis','fueron'],
+     imp:['era','eras','era','éramos','erais','eran'],
+     fut:['seré','serás','será','seremos','seréis','serán'],
+     ger:'siendo', aff:['sé','sea','seamos','sed','sean']},
+    {v:'estar', pres:['estoy','estás','está','estamos','estáis','están'],
+     perf:['he estado','has estado','ha estado','hemos estado','habéis estado','han estado'],
+     indef:['estuve','estuviste','estuvo','estuvimos','estuvisteis','estuvieron'],
+     imp:['estaba','estabas','estaba','estábamos','estabais','estaban'],
+     fut:['estaré','estarás','estará','estaremos','estaréis','estarán'],
+     ger:'estando', aff:['está','esté','estemos','estad','estén']},
+    {v:'ir', pres:['voy','vas','va','vamos','vais','van'],
+     perf:['he ido','has ido','ha ido','hemos ido','habéis ido','han ido'],
+     indef:['fui','fuiste','fue','fuimos','fuisteis','fueron'],
+     imp:['iba','ibas','iba','íbamos','ibais','iban'],
+     fut:['iré','irás','irá','iremos','iréis','irán'],
+     ger:'yendo', aff:['ve','vaya','vamos','id','vayan']},
+    {v:'tener', pres:['tengo','tienes','tiene','tenemos','tenéis','tienen'],
+     perf:['he tenido','has tenido','ha tenido','hemos tenido','habéis tenido','han tenido'],
+     indef:['tuve','tuviste','tuvo','tuvimos','tuvisteis','tuvieron'],
+     imp:['tenía','tenías','tenía','teníamos','teníais','tenían'],
+     fut:['tendré','tendrás','tendrá','tendremos','tendréis','tendrán'],
+     ger:'teniendo', aff:['ten','tenga','tengamos','tened','tengan']},
+    {v:'hacer', pres:['hago','haces','hace','hacemos','hacéis','hacen'],
+     perf:['he hecho','has hecho','ha hecho','hemos hecho','habéis hecho','han hecho'],
+     indef:['hice','hiciste','hizo','hicimos','hicisteis','hicieron'],
+     imp:['hacía','hacías','hacía','hacíamos','hacíais','hacían'],
+     fut:['haré','harás','hará','haremos','haréis','harán'],
+     ger:'haciendo', aff:['haz','haga','hagamos','haced','hagan']},
+    {v:'venir', pres:['vengo','vienes','viene','venimos','venís','vienen'],
+     perf:['he venido','has venido','ha venido','hemos venido','habéis venido','han venido'],
+     indef:['vine','viniste','vino','vinimos','vinisteis','vinieron'],
+     imp:['venía','venías','venía','veníamos','veníais','venían'],
+     fut:['vendré','vendrás','vendrá','vendremos','vendréis','vendrán'],
+     ger:'viniendo', aff:['ven','venga','vengamos','venid','vengan']},
+    {v:'querer', pres:['quiero','quieres','quiere','queremos','queréis','quieren'],
+     perf:['he querido','has querido','ha querido','hemos querido','habéis querido','han querido'],
+     indef:['quise','quisiste','quiso','quisimos','quisisteis','quisieron'],
+     imp:['quería','querías','quería','queríamos','queríais','querían'],
+     fut:['querré','querrás','querrá','querremos','querréis','querrán'],
+     ger:'queriendo', aff:['quiere','quiera','queramos','quered','quieran']},
+    {v:'ver', pres:['veo','ves','ve','vemos','veis','ven'],
+     perf:['he visto','has visto','ha visto','hemos visto','habéis visto','han visto'],
+     indef:['vi','viste','vio','vimos','visteis','vieron'],
+     imp:['veía','veías','veía','veíamos','veíais','veían'],
+     fut:['veré','verás','verá','veremos','veréis','verán'],
+     ger:'viendo', aff:['ve','vea','veamos','ved','vean']},
+    {v:'dar', pres:['doy','das','da','damos','dais','dan'],
+     perf:['he dado','has dado','ha dado','hemos dado','habéis dado','han dado'],
+     indef:['di','diste','dio','dimos','disteis','dieron'],
+     imp:['daba','dabas','daba','dábamos','dabais','daban'],
+     fut:['daré','darás','dará','daremos','daréis','darán'],
+     ger:'dando', aff:['da','dé','demos','dad','den']}
+  ]
+};
+
+var vocabData = [
+{es:'sin embargo', en:'however, nevertheless', ex:'Quería salir, sin embargo, empezó a llover.'},
+{es:'la costumbre', en:'habit / custom', ex:'Es la costumbre en mi familia cenar tarde.'},
+{es:'cotidiano/a', en:'everyday, daily', ex:'Para mí, hablar español ya es algo cotidiano.'},
+{es:'el logro', en:'achievement', ex:'Aprobar el examen fue un gran logro para ella.'},
+{es:'orgulloso/a', en:'proud', ex:'Estoy muy orgulloso de tu progreso en español.'},
+{es:'la ventaja', en:'advantage', ex:'Una ventaja de vivir aquí es el buen clima.'},
+{es:'la desventaja', en:'disadvantage', ex:'La desventaja de ese trabajo es el horario.'},
+{es:'el inconveniente', en:'drawback, inconvenience', ex:'El único inconveniente del piso es que no tiene ascensor.'},
+{es:'imprescindible', en:'essential, indispensable', ex:'El agua es imprescindible para vivir.'},
+{es:'el reto', en:'challenge', ex:'Aprender un idioma nuevo es todo un reto.'},
+{es:'superar', en:'to overcome', ex:'Logró superar sus miedos poco a poco.'},
+{es:'la meta', en:'goal', ex:'Mi meta este año es hablar español con fluidez.'},
+{es:'el rendimiento', en:'performance, output', ex:'El rendimiento del equipo mejoró mucho este mes.'},
+{es:'el ambiente', en:'atmosphere, environment', ex:'Hay un ambiente muy relajado en esta oficina.'},
+{es:'el comportamiento', en:'behavior', ex:'Su comportamiento sorprendió a todos en la reunión.'},
+{es:'la actitud', en:'attitude', ex:'Con esa actitud positiva, vas a conseguirlo.'},
+{es:'el malentendido', en:'misunderstanding', ex:'Hubo un malentendido y por eso se enfadaron.'},
+{es:'la confianza', en:'trust, confidence', ex:'Necesito ganarme la confianza de mis compañeros.'},
+{es:'fiable', en:'reliable, trustworthy', ex:'Es una fuente de información muy fiable.'},
+{es:'el vinculo', en:'bond, link', ex:'Tienen un vínculo muy fuerte desde la infancia.'},
+{es:'la convivencia', en:'living together, coexistence', ex:'La convivencia con mis compañeros de piso es buena.'},
+{es:'el entorno', en:'surroundings, environment', ex:'Prefiero trabajar en un entorno tranquilo.'},
+{es:'la rutina', en:'routine', ex:'Mi rutina diaria incluye estudiar español por la mañana.'},
+{es:'el agobio', en:'overwhelm, stress', ex:'El agobio del trabajo le está afectando a la salud.'},
+{es:'agobiado/a', en:'overwhelmed', ex:'Está muy agobiado con tantos exámenes.'},
+{es:'el estres', en:'stress', ex:'El estrés del trabajo le quita el sueño.'},
+{es:'relajarse', en:'to relax', ex:'Después de clase, me gusta relajarme leyendo.'},
+{es:'el descanso', en:'rest', ex:'Necesito un buen descanso este fin de semana.'},
+{es:'merecer la pena', en:'to be worth it', ex:'El viaje fue caro, pero mereció la pena.'},
+{es:'valer la pena', en:'to be worth it', ex:'No vale la pena discutir por eso.'},
+{es:'el esfuerzo', en:'effort', ex:'Su esfuerzo por aprender español es admirable.'},
+{es:'esforzarse', en:'to make an effort', ex:'Tienes que esforzarte más si quieres aprobar.'},
+{es:'el exito', en:'success', ex:'El éxito del proyecto depende de todos.'},
+{es:'el fracaso', en:'failure', ex:'Aprendió mucho de aquel fracaso.'},
+{es:'fracasar', en:'to fail', ex:'Tuvo miedo de fracasar, pero lo intentó igual.'},
+{es:'la oportunidad', en:'opportunity', ex:'Esta es una gran oportunidad para mejorar tu español.'},
+{es:'aprovechar', en:'to take advantage of, make the most of', ex:'Deberías aprovechar el descuento antes de que termine.'},
+{es:'desaprovechar', en:'to waste, fail to use', ex:'No quiero desaprovechar esta oportunidad.'},
+{es:'el riesgo', en:'risk', ex:'Cambiar de trabajo siempre supone un riesgo.'},
+{es:'arriesgarse', en:'to take a risk', ex:'Decidió arriesgarse y abrir su propio negocio.'},
+{es:'la decision', en:'decision', ex:'Tomar esa decisión no fue fácil.'},
+{es:'tomar una decision', en:'to make a decision', ex:'Necesito tiempo para tomar una decisión.'},
+{es:'el punto de vista', en:'point of view', ex:'Entiendo tu punto de vista, pero no estoy de acuerdo.'},
+{es:'la opinion', en:'opinion', ex:'¿Cuál es tu opinión sobre este tema?'},
+{es:'estar de acuerdo', en:'to agree', ex:'Estoy de acuerdo contigo en eso.'},
+{es:'discrepar', en:'to disagree', ex:'Prefiero discrepar con respeto antes que callarme.'},
+{es:'el debate', en:'debate', ex:'El debate sobre el cambio climático fue muy intenso.'},
+{es:'el argumento', en:'argument', ex:'Su argumento me convenció totalmente.'},
+{es:'convencer', en:'to convince', ex:'No logré convencer a mi jefe del cambio.'},
+{es:'persuadir', en:'to persuade', ex:'Intentó persuadirme para que fuera a la fiesta.'},
+{es:'la duda', en:'doubt', ex:'Tengo una duda sobre el subjuntivo.'},
+{es:'dudar', en:'to doubt', ex:'Dudo que llegue a tiempo con este tráfico.'},
+{es:'sospechar', en:'to suspect', ex:'Empecé a sospechar que algo no iba bien.'},
+{es:'la sospecha', en:'suspicion', ex:'La policía confirmó la sospecha del robo.'},
+{es:'el rumor', en:'rumor', ex:'Circula el rumor de que la empresa va a cerrar.'},
+{es:'fiarse de', en:'to trust', ex:'No me fío de las noticias sin fuentes.'},
+{es:'desconfiar', en:'to distrust', ex:'Empezó a desconfiar de sus propias decisiones.'},
+{es:'la sinceridad', en:'sincerity', ex:'Valoro mucho la sinceridad en una amistad.'},
+{es:'sincero/a', en:'sincere', ex:'Sé sincero conmigo, ¿qué piensas realmente?'},
+{es:'hipocrita', en:'hypocritical', ex:'Me pareció muy hipócrita lo que dijo después.'},
+{es:'el prejuicio', en:'prejudice', ex:'Hay que dejar de lado los prejuicios.'},
+{es:'tolerante', en:'tolerant', ex:'Es una persona muy tolerante con las diferencias.'},
+{es:'respetuoso/a', en:'respectful', ex:'Siempre habla de forma respetuosa, aunque no esté de acuerdo.'},
+{es:'el respeto', en:'respect', ex:'El respeto mutuo es clave en cualquier relación.'},
+{es:'la igualdad', en:'equality', ex:'Luchan por la igualdad entre hombres y mujeres.'},
+{es:'la desigualdad', en:'inequality', ex:'La desigualdad económica sigue siendo un problema grave.'},
+{es:'el derecho', en:'right (legal/moral)', ex:'Todos tenemos derecho a la educación.'},
+{es:'el deber', en:'duty', ex:'Es nuestro deber cuidar el medio ambiente.'},
+{es:'la responsabilidad', en:'responsibility', ex:'Asumió toda la responsabilidad del error.'},
+{es:'responsable', en:'responsible', ex:'Es muy responsable con sus estudios.'},
+{es:'el compromiso', en:'commitment', ex:'Tiene un compromiso familiar este sábado.'},
+{es:'comprometerse', en:'to commit oneself', ex:'Se comprometió a entregar el informe a tiempo.'},
+{es:'la libertad', en:'freedom', ex:'Valora mucho su libertad para viajar.'},
+{es:'limitado/a', en:'limited', ex:'El tiempo que tenemos es limitado, hay que aprovecharlo.'},
+{es:'restringir', en:'to restrict', ex:'Decidieron restringir el acceso a esa zona.'},
+{es:'el entusiasmo', en:'enthusiasm', ex:'Empezó el curso con mucho entusiasmo.'},
+{es:'entusiasmado/a', en:'enthusiastic', ex:'Está muy entusiasmado con su nuevo trabajo.'},
+{es:'la ilusion', en:'excitement / hope (false friend, NOT "illusion")', ex:'Le hace mucha ilusión visitar España este verano.'},
+{es:'ilusionado/a', en:'excited, hopeful', ex:'Está muy ilusionado con el viaje.'},
+{es:'la decepcion', en:'disappointment', ex:'Fue una gran decepción no conseguir el puesto.'},
+{es:'decepcionado/a', en:'disappointed', ex:'Se sintió decepcionado con el resultado.'},
+{es:'la nostalgia', en:'nostalgia', ex:'Siente nostalgia cuando piensa en su infancia.'},
+{es:'echar de menos', en:'to miss (someone/something)', ex:'Echo de menos la comida de mi madre.'},
+{es:'la añoranza', en:'longing, yearning', ex:'Sentía añoranza de su país natal.'},
+{es:'el recuerdo', en:'memory', ex:'Guardo un buen recuerdo de aquel viaje.'},
+{es:'recordar', en:'to remember', ex:'No recuerdo dónde dejé las llaves.'},
+{es:'olvidar', en:'to forget', ex:'No olvides estudiar los verbos irregulares.'},
+{es:'el arrepentimiento', en:'regret', ex:'El arrepentimiento no sirve de mucho si no cambias.'},
+{es:'arrepentirse', en:'to regret', ex:'Se arrepintió de no haber estudiado más.'},
+{es:'el remordimiento', en:'remorse', ex:'Sentía remordimiento por haber mentido.'},
+{es:'la culpa', en:'blame, guilt', ex:'No es tu culpa que haya llovido.'},
+{es:'sentirse culpable', en:'to feel guilty', ex:'Se sintió culpable por llegar tarde.'},
+{es:'el alivio', en:'relief', ex:'Fue un alivio saber que estaba bien.'},
+{es:'aliviado/a', en:'relieved', ex:'Se quedó aliviado al recibir las buenas noticias.'},
+{es:'el orgullo', en:'pride', ex:'Su orgullo no le permitió pedir ayuda.'},
+{es:'la vergüenza', en:'shame, embarrassment', ex:'Sintió vergüenza al equivocarse delante de todos.'},
+{es:'avergonzado/a', en:'embarrassed, ashamed', ex:'Estaba avergonzado por llegar tarde a la reunión.'},
+{es:'la envidia', en:'envy', ex:'La envidia no le deja disfrutar de los éxitos ajenos.'},
+{es:'envidioso/a', en:'envious', ex:'Es un poco envidioso del éxito de sus amigos.'},
+{es:'celoso/a', en:'jealous', ex:'Se pone celoso cuando ella sale con sus amigas.'}
+];
+
+var CATS = ['AR','ER','IR','IRREGULAR'];
+var TENSES = [
+  {key:'pres', label:'Presente de Indicativo', persons:6},
+  {key:'perf', label:'Pretérito Perfecto', persons:6},
+  {key:'indef', label:'Pretérito Indefinido', persons:6},
+  {key:'imp', label:'Pretérito Imperfecto', persons:6},
+  {key:'fut', label:'Futuro', persons:6},
+  {key:'ger', label:'Gerundio', persons:1},
+  {key:'aff', label:'Imperativo Afirmativo', persons:5}
+];
+var PERSONS6 = ['yo','tú','él/ella/Ud.','nosotros','vosotros','ellos/ellas/Uds.'];
+var PERSONS1 = ['forma única'];
+var PERSONS_AFF = ['tú','usted','nosotros','vosotros','ustedes'];
+
+// ---------- DATE-DRIVEN DAY LOGIC ----------
+// The session content (which verbs/words) is a pure function of the calendar date,
+// not of clicks or stored counters. That means it auto-advances at 6:00 AM IST every
+// day with zero server/cron needed, and stays correct even if the page is reloaded,
+// localStorage is cleared, or it's opened from a different device on the same day.
+var IST_OFFSET_MS = 5.5 * 3600 * 1000;
+var CUTOFF_MS = 6 * 3600 * 1000; // 6:00 AM
+var DAY_MS = 24 * 3600 * 1000;
+
+function getISTDayIndex(){
+  var nowUTC = Date.now();
+  var shifted = nowUTC + IST_OFFSET_MS - CUTOFF_MS;
+  return Math.floor(shifted / DAY_MS);
+}
+
+// "Día 1" is anchored to whenever this gets opened for the first time on a device,
+// purely for a friendly display number. The actual content for a given calendar day
+// is always the same regardless of this anchor.
+var ANCHOR_KEY = 'spanishTutorAnchor_v3';
+var COMPLETED_KEY = 'spanishTutorLastCompleted_v3';
+function getAnchorDayIndex(){
+  var saved = localStorage.getItem(ANCHOR_KEY);
+  if(saved !== null) return parseInt(saved, 10);
+  var idx = getISTDayIndex();
+  localStorage.setItem(ANCHOR_KEY, String(idx));
+  return idx;
+}
+function getLastCompletedDayIndex(){
+  var v = localStorage.getItem(COMPLETED_KEY);
+  return v === null ? null : parseInt(v, 10);
+}
+function setLastCompletedDayIndex(idx){ localStorage.setItem(COMPLETED_KEY, String(idx)); }
+
+var currentDayIndex = getISTDayIndex();
+var displayDay = currentDayIndex - getAnchorDayIndex() + 1;
+document.getElementById('dayPill').textContent = 'Día ' + displayDay;
+
+// Deterministic pick: global pick number n (0-indexed, across all history) maps to
+// category CATS[n%4]; how many times that category has been picked before position n
+// has a closed form, which lets us index into that category's pool (wrapping/repeating
+// once the pool is exhausted).
+function categoryPickIndex(n){
+  var catIdx = n % 4;
+  var count = Math.floor(n / 4) + (n % 4 > catIdx ? 1 : 0);
+  return count;
+}
+function getVerbForGlobalPick(n){
+  var cat = CATS[n % 4];
+  var count = categoryPickIndex(n);
+  var pool = verbsData[cat];
+  return {verb: pool[count % pool.length], cat: cat};
+}
+function getVocabForGlobalPick(n){
+  return vocabData[n % vocabData.length];
+}
+
+var todaysVerbs = [];
+var todaysVocab = [];
+var cards = [];          // flat list: {verbIndex, cat, verbName, tenseKey, label, persons}
+var cardAnswers = [];    // per-card stored input values + checked flag
+var currentCard = 0;
+
+function startSession(){
+  todaysVerbs = [];
+  for(var i=0;i<3;i++){
+    todaysVerbs.push(getVerbForGlobalPick(currentDayIndex * 3 + i));
+  }
+  todaysVocab = [];
+  for(var j=0;j<5;j++){
+    todaysVocab.push(getVocabForGlobalPick(currentDayIndex * 5 + j));
+  }
+
+  cards = [];
+  todaysVerbs.forEach(function(item, vi){
+    TENSES.forEach(function(t){
+      cards.push({verbIndex:vi, cat:item.cat, verbName:item.verb.v, tenseKey:t.key, label:t.label, persons:t.persons});
+    });
+  });
+  cardAnswers = cards.map(function(){ return {values:null, checked:false}; });
+  currentCard = 0;
+
+  renderVocab();
+  renderCard();
+  document.getElementById('startScreen').style.display = 'none';
+  document.getElementById('sessionScreen').style.display = 'block';
+}
+
+(function showAlreadyDoneNotice(){
+  var last = getLastCompletedDayIndex();
+  if(last === currentDayIndex){
+    var note = document.createElement('div');
+    note.className = 'note';
+    note.textContent = 'Ya completaste la sesión de hoy. Puedes repasarla otra vez si quieres, o volver mañana después de las 6:00 AM (IST) para la siguiente.';
+    document.getElementById('startScreen').prepend(note);
+  }
+})();
+
+function switchTab(which){
+  document.getElementById('verbTab').style.display = (which==='verbs') ? 'block' : 'none';
+  document.getElementById('vocabTab').style.display = (which==='vocab') ? 'block' : 'none';
+  document.getElementById('tabBtnVerbs').classList.toggle('active', which==='verbs');
+  document.getElementById('tabBtnVocab').classList.toggle('active', which==='vocab');
+}
+
+function personsLabelsFor(n){
+  if(n===6) return PERSONS6;
+  if(n===1) return PERSONS1;
+  return PERSONS_AFF;
+}
+
+function expectedFor(card){
+  var verb = todaysVerbs[card.verbIndex].verb;
+  if(card.tenseKey==='ger') return [verb.ger];
+  if(card.tenseKey==='aff') return verb.aff;
+  return verb[card.tenseKey];
+}
+
+function renderCard(){
+  var card = cards[currentCard];
+  var labels = personsLabelsFor(card.persons);
+  var expected = expectedFor(card);
+  var saved = cardAnswers[currentCard];
+
+  document.getElementById('cardProgress').textContent =
+    'Verbo ' + (card.verbIndex+1) + ' de 3 (' + card.verbName.toUpperCase() + ') · Tarjeta ' + (currentCard+1) + ' de ' + cards.length;
+  document.getElementById('progressFill').style.width = Math.round(100*(currentCard+1)/cards.length) + '%';
+
+  var html = '<div class="verb-title">' + card.verbName.toUpperCase() + '<span class="verb-tag">' + card.cat + '</span></div>';
+  html += '<div class="tense-label">' + card.label + (card.persons===1 ? ' (1 forma)' : (card.persons===5 ? ' (5 formas, sin "yo")' : '')) + '</div>';
+
+  for(var p=0; p<card.persons; p++){
+    var val = (saved.values && saved.values[p]) ? saved.values[p] : '';
+    html += '<div class="blank-row"><label>' + labels[p] + '</label><input class="blank" id="ans' + p + '" value="' + val.replace(/"/g,'&quot;') + '"></div>';
+    if(saved.checked){
+      var ok = val.trim().toLowerCase() === expected[p].toLowerCase() && val.trim()!=='';
+      // class added after render below
+    }
+  }
+  html += '<div class="card-score" id="cardScore"></div>';
+  html += '<button class="btn-secondary" style="width:100%; margin-top:6px;" onclick="checkCard()">Corregir esta tarjeta</button>';
+
+  document.getElementById('cardContainer').innerHTML = html;
+
+  if(saved.checked){
+    applyCheckStyles(card, expected);
+  }
+
+  document.getElementById('backBtn').disabled = (currentCard===0);
+  document.getElementById('nextBtn').textContent = (currentCard===cards.length-1) ? 'Ir a Vocabulario →' : 'Siguiente →';
+}
+
+function applyCheckStyles(card, expected){
+  var correct=0;
+  for(var p=0;p<card.persons;p++){
+    var inp = document.getElementById('ans'+p);
+    var val = inp.value.trim();
+    var oldHint = inp.parentElement.parentElement.querySelector('.hint[data-p="'+p+'"]');
+    if(oldHint) oldHint.remove();
+    if(val.toLowerCase() === expected[p].toLowerCase() && val !== ''){
+      inp.classList.add('correct'); inp.classList.remove('incorrect');
+      correct++;
+    } else {
+      inp.classList.add('incorrect'); inp.classList.remove('correct');
+      var hint = document.createElement('div');
+      hint.className = 'hint';
+      hint.setAttribute('data-p', p);
+      hint.textContent = 'Correcto: ' + expected[p];
+      inp.parentElement.insertAdjacentElement('afterend', hint);
+    }
+  }
+  var scoreEl = document.getElementById('cardScore');
+  scoreEl.style.display = 'block';
+  scoreEl.style.background = (correct===card.persons) ? '#e9f6f0' : '#fdecea';
+  scoreEl.style.color = (correct===card.persons) ? '#1e7a5f' : '#c0392b';
+  scoreEl.textContent = correct + ' / ' + card.persons + ' correctas';
+}
+
+function checkCard(){
+  var card = cards[currentCard];
+  var expected = expectedFor(card);
+  var values = [];
+  for(var p=0;p<card.persons;p++){
+    values.push(document.getElementById('ans'+p).value);
+  }
+  cardAnswers[currentCard] = {values:values, checked:true};
+  applyCheckStyles(card, expected);
+}
+
+function captureCurrentInputs(){
+  var card = cards[currentCard];
+  var values = [];
+  for(var p=0;p<card.persons;p++){
+    var inp = document.getElementById('ans'+p);
+    values.push(inp ? inp.value : '');
+  }
+  if(!cardAnswers[currentCard].checked){
+    cardAnswers[currentCard].values = values;
+  }
+}
+
+function goNext(){
+  captureCurrentInputs();
+  if(currentCard < cards.length-1){
+    currentCard++;
+    renderCard();
+  } else {
+    switchTab('vocab');
+  }
+}
+function goBack(){
+  captureCurrentInputs();
+  if(currentCard > 0){
+    currentCard--;
+    renderCard();
+  }
+}
+
+function renderVocab(){
+  var html = '';
+  todaysVocab.forEach(function(w, wi){
+    html += '<div class="vocab-card">';
+    html += '<div class="vocab-word">' + (wi+1) + '. ' + w.es + '</div>';
+    html += '<div class="vocab-ex">' + w.ex + '</div>';
+    html += '<input class="vocab-input" id="vocabInput' + wi + '" placeholder="Escribe el significado en inglés...">';
+    html += '<div class="vocab-btn-row"><button class="btn-secondary" onclick="checkVocab(' + wi + ')">Comprobar</button></div>';
+    html += '<div class="vocab-result" id="vocabResult' + wi + '"></div>';
+    html += '</div>';
+  });
+  document.getElementById('vocabContainer').innerHTML = html;
+}
+
+// Strips parenthetical notes, splits on common delimiters, lowercases.
+function extractKeywords(enStr){
+  var core = enStr.replace(/\([^)]*\)/g, '');
+  return core.split(/[,;/=]/).map(function(p){ return p.trim().toLowerCase(); }).filter(function(p){ return p.length>0; });
+}
+
+// Loose match: exact (after stripping "to "), or one contains the other (min length 3)
+// to allow for paraphrasing, partial answers, and minor wording differences.
+function isVocabAnswerCorrect(answer, enStr){
+  var ans = answer.trim().toLowerCase().replace(/^to\s+/, '');
+  if(ans === '') return false;
+  var keywords = extractKeywords(enStr);
+  for(var k=0; k<keywords.length; k++){
+    var kw = keywords[k].replace(/^to\s+/, '');
+    if(kw === ans) return true;
+    if(ans.length >= 3 && kw.indexOf(ans) !== -1) return true;
+    if(kw.length >= 3 && ans.indexOf(kw) !== -1) return true;
+  }
+  return false;
+}
+
+function checkVocab(i){
+  var input = document.getElementById('vocabInput' + i).value;
+  var resultEl = document.getElementById('vocabResult' + i);
+  var correct = isVocabAnswerCorrect(input, todaysVocab[i].en);
+  resultEl.style.display = 'block';
+  resultEl.classList.remove('correct','incorrect');
+  resultEl.classList.add(correct ? 'correct' : 'incorrect');
+  resultEl.innerHTML = (correct ? '✓ ¡Correcto! ' : '✗ No exactamente. ') +
+    '<strong>Significado real:</strong> ' + todaysVocab[i].en;
+}
+
+function finishDay(){
+  setLastCompletedDayIndex(currentDayIndex);
+  document.getElementById('sessionScreen').style.display = 'none';
+  document.getElementById('doneScreen').style.display = 'block';
+}
+
+function resetProgress(){
+  if(confirm('¿Seguro que quieres borrar todo el progreso guardado?')){
+    localStorage.removeItem(ANCHOR_KEY);
+    localStorage.removeItem(COMPLETED_KEY);
+    location.reload();
+  }
+}
+</script>
+
+</body>
+</html>
