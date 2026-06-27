@@ -493,7 +493,7 @@ function renderCard(){
 
   for(var p=0; p<card.persons; p++){
     var val = (saved.values && saved.values[p]) ? saved.values[p] : '';
-    html += '<div class="blank-row"><label>' + labels[p] + '</label><input class="blank" id="ans' + p + '" value="' + val.replace(/"/g,'&quot;') + '"></div>';
+    html += '<div class="blank-row"><label>' + labels[p] + '</label><input class="blank" id="ans' + p + '" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" value="' + val.replace(/"/g,'&quot;') + '"></div>';
     if(saved.checked){
       var ok = val.trim().toLowerCase() === expected[p].toLowerCase() && val.trim()!=='';
       // class added after render below
@@ -584,7 +584,7 @@ function renderVocab(){
     html += '<div class="vocab-card">';
     html += '<div class="vocab-word">' + (wi+1) + '. ' + w.es + '</div>';
     html += '<div class="vocab-ex">' + w.ex + '</div>';
-    html += '<input class="vocab-input" id="vocabInput' + wi + '" placeholder="Escribe el significado en inglés...">';
+    html += '<input class="vocab-input" id="vocabInput' + wi + '" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" placeholder="Escribe el significado en inglés...">';
     html += '<div class="vocab-btn-row"><button class="btn-secondary" onclick="checkVocab(' + wi + ')">Comprobar</button></div>';
     html += '<div class="vocab-result" id="vocabResult' + wi + '"></div>';
     html += '</div>';
